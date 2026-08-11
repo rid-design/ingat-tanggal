@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ingat Tanggal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --page: #EDE4CC;
+    --paper: #F8F2E1;
+    --paper-2: #F1E9D3;
+    --ink: #2A2118;
+    --ink-soft: #786a55;
+    --ink-faint: #a89a80;
+    --line: #d9cba9;
+    --merah: #A6342B;
+    --gold: #A66F1E;
+    --hijau: #3F6B4A;
+    --biru: #35587A;
+    --abu: #6F6656;
+    --radius: 14px;
+    --shadow-sm: 0 1px 2px rgba(42,33,24,0.05);
+    --shadow-md: 0 14px 30px -16px rgba(42,33,24,0.28);
+  }
+  *{box-sizing:border-box;}
+  @keyframes pulseToday{
+    0%,100%{ box-shadow:0 0 0 0 rgba(166,52,43,0.35); }
+    50%{ box-shadow:0 0 0 7px rgba(166,52,43,0); }
+  }
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(6px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes fadeIn{
+    from{ opacity:0; }
+    to{ opacity:1; }
+  }
+  body{
+    margin:0;
+    min-height:100vh;
+    background-color: var(--page);
+    background-image:
+      radial-gradient(circle at 12% 6%, rgba(166,52,43,0.055), transparent 42%),
+      radial-gradient(circle at 88% 96%, rgba(63,107,74,0.05), transparent 42%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.03 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: no-repeat, no-repeat, repeat;
+    background-size: auto, auto, 140px 140px;
+    color: var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:720px;
+    margin:0 auto;
+    padding:40px 24px 80px;
+  }
+  header.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    margin-bottom:34px;
+    padding:26px 28px;
+    background:linear-gradient(155deg, #3c2f1f, var(--ink) 75%);
+    border-radius:20px;
+    box-shadow:var(--shadow-md);
+    flex-wrap:wrap;
+    position:relative;
+    overflow:hidden;
+  }
+  header.top::before{
+    content:"";
+    position:absolute;
+    top:-50px; right:-30px;
+    width:160px; height:160px;
+    background:radial-gradient(circle, rgba(248,242,225,0.08), transparent 70%);
+    pointer-events:none;
+  }
+  header.top::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:0;
+    height:4px;
+    background:linear-gradient(90deg, var(--merah), var(--gold), var(--hijau), var(--biru));
+    opacity:.9;
+  }
+  header.top h1{ color:var(--paper); }
+  header.top .tagline{ color:rgba(248,242,225,0.62); }
+  header.top .btn-ghost{
+    color:rgba(248,242,225,0.85);
+    border-color:rgba(248,242,225,0.28);
+  }
+  header.top .btn-ghost:hover{
+    background:rgba(248,242,225,0.1);
+    border-color:rgba(248,242,225,0.55);
+    color:var(--paper);
+  }
+  header.top .btn-primary{
+    background:var(--paper);
+    color:var(--ink);
+    box-shadow:0 1px 2px rgba(0,0,0,0.2);
+  }
+  header.top .btn-primary:hover{
+    box-shadow:0 10px 20px -10px rgba(0,0,0,0.55);
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:34px;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .tagline{
+    margin:0;
+    color:var(--ink-soft);
+    font-size:14.5px;
+  }
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    border:none;
+    cursor:pointer;
+    border-radius:999px;
+    padding:11px 20px;
+    transition:transform .15s ease, opacity .15s ease, box-shadow .15s ease;
+  }
+  .btn:active{ transform:scale(0.97); }
+  .btn-primary{
+    background:linear-gradient(155deg, #362b1e, var(--ink));
+    color:var(--paper);
+    box-shadow:0 1px 2px rgba(42,33,24,0.15);
+  }
+  .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 8px 18px -8px rgba(42,33,24,0.45); }
+  .btn-ghost{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1px solid var(--line);
+    padding:9px 16px;
+  }
+  .btn-ghost:hover{ background:var(--paper); border-color:var(--ink-soft); color:var(--ink); }
+
+  /* ---- hero card, torn-paper style ---- */
+  .hero{
+    position:relative;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:30px 28px 36px;
+    margin-bottom:34px;
+    box-shadow:var(--shadow-sm), var(--shadow-md);
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:5px;
+    background:var(--accent, var(--merah));
+    border-top-left-radius:var(--radius);
+    border-top-right-radius:var(--radius);
+  }
+  .hero::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:-1px;
+    height:16px;
+    background-image:
+      linear-gradient(-45deg, var(--page) 8px, transparent 0),
+      linear-gradient(45deg, var(--page) 8px, transparent 0);
+    background-position:left bottom;
+    background-repeat:repeat-x;
+    background-size:16px 16px;
+    border-bottom-left-radius: var(--radius);
+    border-bottom-right-radius: var(--radius);
+  }
+  .hero .hole{
+    position:absolute;
+    top:19px;
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--page);
+    border:1px solid var(--line);
+  }
+  .hole.l{ left:26px; }
+  .hole.r{ right:26px; }
+  .hero .washi{
+    position:absolute;
+    top:-11px;
+    width:56px; height:22px;
+    background:repeating-linear-gradient(45deg,
+      var(--accent, var(--merah)) 0 6px,
+      color-mix(in srgb, var(--accent, var(--merah)) 65%, white) 6px 12px);
+    opacity:0.9;
+    box-shadow:0 3px 6px rgba(42,33,24,0.18);
+  }
+  .washi.l{ left:40px; transform:rotate(-9deg); }
+  .washi.r{ right:40px; transform:rotate(8deg); }
+  .hero-eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin:16px 0 14px;
+  }
+  .hero-body{
+    display:flex;
+    align-items:center;
+    gap:22px;
+    flex-wrap:wrap;
+  }
+  .hero-daynum{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:76px;
+    line-height:1;
+    letter-spacing:-0.02em;
+    font-variant-numeric:tabular-nums;
+    text-shadow:3px 3px 0 color-mix(in srgb, var(--accent, var(--merah)) 22%, transparent);
+  }
+  .hero-month{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-soft);
+    margin-top:6px;
+  }
+  .hero-info{ flex:1; min-width:180px; }
+  .hero-name{
+    font-family:'Fraunces', serif;
+    font-size:23px;
+    font-weight:500;
+    margin:0 0 8px;
+  }
+  .hero-meta{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .countdown{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13.5px;
+    font-weight:500;
+    padding:5px 12px;
+    border-radius:999px;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+  }
+  .countdown.today{
+    background:var(--merah);
+    color:var(--paper);
+    border-color:var(--merah);
+    animation:pulseToday 2.2s ease infinite;
+  }
+  .tag{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-size:12px;
+    font-weight:600;
+    padding:5px 11px;
+    border-radius:999px;
+    letter-spacing:.01em;
+  }
+  .tag svg{ flex-shrink:0; }
+
+  /* ---- summary ---- */
+  .summary-line{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:0 0 14px;
+    letter-spacing:.02em;
+  }
+
+  /* ---- avatar ---- */
+  .avatar{
+    width:38px; height:38px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:14px;
+    flex-shrink:0;
+    box-shadow: inset 0 0 0 1px rgba(42,33,24,0.06);
+  }
+  .hero-avatar{ width:46px; height:46px; font-size:17px; }
+
+  /* ---- search ---- */
+  .search-bar{
+    position:relative;
+    margin-bottom:16px;
+  }
+  .search-bar input{
+    width:100%;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:10px 14px 10px 36px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    color:var(--ink);
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .search-bar input:focus{
+    outline:none;
+    border-color:var(--ink-soft);
+    box-shadow:0 0 0 3px rgba(42,33,24,0.06);
+  }
+  .search-bar::before{
+    content:"⌕";
+    position:absolute;
+    left:12px; top:50%;
+    transform:translateY(-50%);
+    color:var(--ink-faint);
+    font-size:16px;
+  }
+
+  /* ---- note line ---- */
+  .row-note{
+    font-size:12px;
+    color:var(--ink-faint);
+    font-style:italic;
+    margin:3px 0 0;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .hero-note{
+    font-size:13px;
+    color:var(--ink-soft);
+    font-style:italic;
+    margin:10px 0 0;
+  }
+  .icon-btn.wa:hover{ color:var(--hijau); }
+
+  /* ---- filter chips ---- */
+  .chips{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+  }
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    font-weight:500;
+    padding:7px 14px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .chip:hover{ border-color:var(--ink-soft); color:var(--ink); }
+  .chip:active{ transform:scale(0.96); }
+  .chip.active{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+
+  /* ---- view toggle & calendar grid ---- */
+  .view-toggle{
+    display:inline-flex;
+    gap:2px;
+    padding:3px;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:999px;
+    margin-bottom:16px;
+  }
+  .view-toggle .chip{
+    border:none;
+    padding:6px 16px;
+  }
+  .view-toggle .chip.active{
+    background:var(--paper);
+    color:var(--ink);
+    box-shadow:var(--shadow-sm);
+  }
+  .cal-nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .cal-title{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:17px;
+  }
+  .cal-wrap{ animation:fadeIn .25s ease both; }
+  .cal-grid{
+    display:grid;
+    grid-template-columns:repeat(7, 1fr);
+    gap:6px;
+    margin-bottom:6px;
+  }
+  .cal-weekday{
+    text-align:center;
+    font-size:11px;
+    color:var(--ink-faint);
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    padding-bottom:4px;
+  }
+  .cal-day{
+    position:relative;
+    aspect-ratio:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    font-size:13px;
+    cursor:pointer;
+    transition:border-color .15s ease, box-shadow .15s ease, background .15s ease, transform .1s ease;
+  }
+  .cal-day:hover{ border-color:var(--ink-soft); box-shadow:var(--shadow-sm); }
+  .cal-day:active{ transform:scale(0.96); }
+  .cal-day.empty{ border:none; background:transparent; cursor:default; }
+  .cal-day.today{ border-color:var(--merah); font-weight:600; color:var(--merah); }
+  .cal-day.selected{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  .cal-dots{ display:flex; gap:3px; }
+  .cal-dot{ width:5px; height:5px; border-radius:50%; }
+  .cal-detail{ margin-top:4px; animation:fadeUp .25s ease both; }
+
+  /* ---- month groups / list ---- */
+  .month-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin:26px 0 10px;
+    padding-left:4px;
+  }
+  .row{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-left-width:5px;
+    border-radius:0 10px 10px 0;
+    padding:14px 16px;
+    margin-bottom:8px;
+    overflow:hidden;
+    animation:fadeUp .3s ease both;
+    transition:transform .15s ease, box-shadow .15s ease, max-height .22s ease, opacity .22s ease, margin .22s ease, padding .22s ease;
+  }
+  .row:hover{ transform:translateY(-2px) rotate(-0.25deg); box-shadow:var(--shadow-md); }
+  .row.removing{
+    max-height:0 !important;
+    opacity:0;
+    margin-bottom:0 !important;
+    padding-top:0 !important;
+    padding-bottom:0 !important;
+    border-width:0 !important;
+    transform:translateX(10px);
+  }
+  .row-day{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:26px;
+    width:40px;
+    text-align:center;
+    flex-shrink:0;
+    font-variant-numeric:tabular-nums;
+  }
+  .row-main{ flex:1; min-width:0; }
+  .row-name{
+    font-size:15px;
+    font-weight:600;
+    margin:0 0 3px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .row-sub{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+  .row-sub svg{ flex-shrink:0; }
+  .row-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-shrink:0;
+  }
+  .row-days{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .row-actions{
+    display:flex;
+    gap:4px;
+  }
+  .icon-btn{
+    background:none;
+    border:none;
+    cursor:pointer;
+    color:var(--ink-faint);
+    padding:6px;
+    border-radius:8px;
+    font-size:15px;
+    line-height:1;
+    transition:background .15s ease, color .15s ease, transform .1s ease;
+  }
+  .icon-btn:hover{ background:var(--paper-2); color:var(--ink); transform:scale(1.08); }
+  .icon-btn:active{ transform:scale(0.94); }
+  .icon-btn.danger:hover{ color:var(--merah); }
+  .confirm-row{
+    font-size:12.5px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    color:var(--merah);
+    white-space:nowrap;
+    animation:fadeUp .2s ease both;
+  }
+  .confirm-row button{
+    border:none;
+    background:none;
+    cursor:pointer;
+    font-weight:600;
+    font-size:12.5px;
+    padding:2px 6px;
+  }
+
+  .row.past{ opacity:0.55; }
+  .row.past:hover{ opacity:0.85; }
+  .past-toggle{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    padding:10px 4px;
+    margin-top:14px;
+    border-top:1px solid var(--line);
+    transition:color .15s ease;
+  }
+  .past-toggle:hover{ color:var(--ink-soft); }
+
+  /* ---- empty state ---- */
+  .empty{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--ink-soft);
+    animation:fadeUp .3s ease both;
+  }
+  .empty h2{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-style:italic;
+    font-size:21px;
+    color:var(--ink);
+    margin:0 0 8px;
+  }
+  .empty p{ font-size:14px; margin:0 0 20px; }
+
+  /* ---- modal ---- */
+  .overlay{
+    display:flex;
+    position:fixed;
+    inset:0;
+    background:rgba(42,33,24,0.45);
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:50;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .2s ease, visibility .2s ease;
+  }
+  .overlay.open{ opacity:1; visibility:visible; }
+  .modal{
+    background:var(--paper);
+    border-radius:16px;
+    width:100%;
+    max-width:420px;
+    max-height:calc(100vh - 40px);
+    overflow-y:auto;
+    padding:26px;
+    border:1px solid var(--line);
+    box-shadow:0 24px 60px -20px rgba(42,33,24,0.45);
+    transform:translateY(14px) scale(0.98);
+    transition:transform .25s cubic-bezier(.16,1,.3,1);
+  }
+  .overlay.open .modal{ transform:translateY(0) scale(1); }
+  .modal h3{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:21px;
+    margin:0 0 18px;
+  }
+  .field{ margin-bottom:16px; }
+  .field label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .field input[type=text],
+  .field input[type=date],
+  .field textarea{
+    width:100%;
+    font-family:'Inter',sans-serif;
+    font-size:14.5px;
+    padding:10px 12px;
+    border-radius:9px;
+    border:1px solid var(--line);
+    background:var(--paper-2);
+    color:var(--ink);
+  }
+  .field textarea{
+    resize:vertical;
+    min-height:60px;
+    line-height:1.5;
+  }
+  .field input:focus,
+  .field textarea:focus{
+    outline:none;
+    border-color:var(--ink-soft);
+  }
+  .cat-picker{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .cat-opt{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:13px;
+    font-weight:600;
+    padding:8px 13px;
+    border-radius:9px;
+    border:1.5px solid var(--line);
+    background:var(--paper-2);
+    cursor:pointer;
+    color:var(--ink-soft);
+    transition:border-color .15s ease, transform .18s ease, box-shadow .18s ease, background .15s ease;
+  }
+  .cat-opt:nth-child(odd){ transform:rotate(-1.6deg); }
+  .cat-opt:nth-child(even){ transform:rotate(1.6deg); }
+  .cat-opt:hover{ transform:rotate(0deg) translateY(-1px); box-shadow:var(--shadow-sm); }
+  .cat-opt:active{ transform:rotate(0deg) scale(0.96); }
+  .cat-opt.selected{
+    border-color:currentColor;
+    background:color-mix(in srgb, currentColor 14%, var(--paper-2));
+    transform:rotate(0deg) translateY(-1px);
+    box-shadow:var(--shadow-sm);
+  }
+  .hint{
+    font-size:12px;
+    color:var(--ink-faint);
+    line-height:1.5;
+    margin-top:-6px;
+    margin-bottom:16px;
+  }
+  .modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:20px;
+    padding-top:16px;
+    position:sticky;
+    bottom:-26px;
+    background:var(--paper);
+    margin-bottom:-26px;
+    margin-left:-26px;
+    margin-right:-26px;
+    padding-left:26px;
+    padding-right:26px;
+    padding-bottom:26px;
+  }
+  .err{
+    font-size:12.5px;
+    color:var(--merah);
+    margin:-8px 0 14px;
+  }
+
+  @media (max-width:480px){
+    .hero-daynum{ font-size:58px; }
+    .hero-body{ gap:14px; }
+    .row{ flex-wrap:wrap; }
+    .row-right{ width:100%; justify-content:space-between; margin-top:6px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--merah)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+        <rect x="3" y="5" width="18" height="16" rx="2"/>
+        <path d="M3 9.5h18"/>
+        <path d="M8 3v4M16 3v4"/>
+        <circle cx="8" cy="14.5" r="1.3" fill="var(--merah)" stroke="none"/>
+        <circle cx="13" cy="14.5" r="1.3" fill="var(--gold)" stroke="none"/>
+        <circle cx="8" cy="18" r="1.3" fill="var(--hijau)" stroke="none"/>
+      </svg>
+      <div>
+        <h1>Ingat Tanggal</h1>
+        <p class="tagline">Semua ulang tahun, hari raya, dan hari libur yang perlu kamu ingat — di satu tempat.</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-ghost" id="btnSeed">Isi libur nasional 2026</button>
+      <button class="btn btn-primary" id="btnAdd">+ Tambah tanggal</button>
+    </div>
+  </header>
+
+  <div id="content"></div>
+
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="modalTitle">Tambah tanggal penting</h3>
+    <div class="field">
+      <label for="fName">Nama acara</label>
+      <input type="text" id="fName" placeholder="mis. Ulang Tahun Ibu, Idul Fitri, Hari Kemerdekaan">
+    </div>
+    <div class="field">
+      <label for="fDate" id="fDateLabel">Tanggal</label>
+      <input type="date" id="fDate">
+    </div>
+    <div class="field">
+      <label>Kategori</label>
+      <div class="cat-picker" id="catPicker"></div>
+    </div>
+    <div class="field" id="waFields" style="display:none;">
+      <label for="fWaNumber">Nomor WhatsApp (opsional)</label>
+      <input type="tel" id="fWaNumber" placeholder="08xxxxxxxxxx">
+    </div>
+    <div class="field" id="waMessageField" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <label for="fWaMessage" style="margin-bottom:0;">Kalimat ucapan (opsional)</label>
+        <button type="button" id="btnAutoMsg" style="font-size:11.5px; font-weight:600; padding:3px 10px; border:1px solid var(--line); border-radius:999px; background:var(--paper-2); color:var(--ink-soft); cursor:pointer;">Isi otomatis</button>
+      </div>
+      <textarea id="fWaMessage" placeholder="Tulis ucapan ulang tahun kamu sendiri, atau klik Isi otomatis"></textarea>
+    </div>
+    <div class="field">
+      <label for="fNote">Catatan (opsional)</label>
+      <textarea id="fNote" placeholder="mis. suka buku, ukuran baju M, alergi kacang"></textarea>
+    </div>
+    <p class="hint" id="formHint"></p>
+    <p class="err" id="formErr" style="display:none;"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btnCancel">Batal</button>
+      <button class="btn btn-primary" id="btnSave">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = {
+  ulang_tahun:   { label: 'Ulang Tahun',    color: 'var(--biru)'  },
+  keagamaan:     { label: 'Keagamaan',      color: 'var(--gold)'  },
+  nasional:      { label: 'Libur Nasional', color: 'var(--hijau)' },
+  lainnya:       { label: 'Lainnya',        color: 'var(--abu)'   },
+};
+// Ulang tahun & lainnya diingatkan setiap tahun (tanggal berulang).
+// Keagamaan & libur nasional hanya berlaku untuk tahun yang dipilih saja,
+// karena tanggalnya sering bergeser tiap tahun (mis. Idul Fitri, Nyepi).
+const RECURRING_CATEGORIES = ['ulang_tahun', 'lainnya'];
+function isRecurring(category){
+  return RECURRING_CATEGORIES.includes(category);
+}
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const STORAGE_KEY = 'events';
+
+// Sumber resmi: SKB 3 Menteri No. 1497 Tahun 2025, No. 2 Tahun 2025, No. 5 Tahun 2025
+// tentang Hari Libur Nasional dan Cuti Bersama Tahun 2026 (Sekretariat Negara RI)
+const HOLIDAYS_2026 = [
+  { name: 'Tahun Baru Masehi',                 date: '2026-01-01', category: 'nasional'  },
+  { name: 'Isra Mikraj Nabi Muhammad SAW',      date: '2026-01-16', category: 'keagamaan' },
+  { name: 'Tahun Baru Imlek 2577 Kongzili',     date: '2026-02-17', category: 'keagamaan' },
+  { name: 'Hari Suci Nyepi (Tahun Baru Saka 1948)', date: '2026-03-19', category: 'keagamaan' },
+  { name: 'Idulfitri 1447 H (Hari Pertama)',    date: '2026-03-21', category: 'keagamaan' },
+  { name: 'Idulfitri 1447 H (Hari Kedua)',      date: '2026-03-22', category: 'keagamaan' },
+  { name: 'Wafat Yesus Kristus',                date: '2026-04-03', category: 'keagamaan' },
+  { name: 'Kebangkitan Yesus Kristus (Paskah)', date: '2026-04-05', category: 'keagamaan' },
+  { name: 'Hari Buruh Internasional',           date: '2026-05-01', category: 'nasional'  },
+  { name: 'Kenaikan Yesus Kristus',             date: '2026-05-14', category: 'keagamaan' },
+  { name: 'Iduladha 1447 H',                    date: '2026-05-27', category: 'keagamaan' },
+  { name: 'Hari Raya Waisak 2570 BE',           date: '2026-05-31', category: 'keagamaan' },
+  { name: 'Hari Lahir Pancasila',               date: '2026-06-01', category: 'nasional'  },
+  { name: '1 Muharam Tahun Baru Islam 1448 H',  date: '2026-06-16', category: 'keagamaan' },
+  { name: 'Proklamasi Kemerdekaan RI',          date: '2026-08-17', category: 'nasional'  },
+  { name: 'Maulid Nabi Muhammad SAW',           date: '2026-08-25', category: 'keagamaan' },
+  { name: 'Kelahiran Yesus Kristus (Natal)',    date: '2026-12-25', category: 'keagamaan' },
+];
+
+async function seedHolidays(){
+  const existingKeys = new Set(events.map(e => e.date + '|' + e.name));
+  let added = 0;
+  HOLIDAYS_2026.forEach(h => {
+    const key = h.date + '|' + h.name;
+    if(!existingKeys.has(key)){
+      events.push({
+        id: 'ev_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+        name: h.name, date: h.date, category: h.category
+      });
+      added++;
+    }
+  });
+  if(added > 0){
+    await save();
+    render();
+  }
+  const btn = document.getElementById('btnSeed');
+  const original = btn.textContent;
+  btn.textContent = added > 0 ? `${added} tanggal ditambahkan` : 'Sudah lengkap';
+  setTimeout(() => { btn.textContent = original; }, 2200);
+}
+
+let events = [];
+let activeFilter = 'semua';
+let searchQuery = '';
+let editingId = null;
+let selectedCategory = 'ulang_tahun';
+let confirmingDeleteId = null;
+let viewMode = 'list';
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selectedCalDay = null;
+let showPast = false;
+
+function todayStart(){
+  const d = new Date();
+  d.setHours(0,0,0,0);
+  return d;
+}
+
+function occurrence(ev){
+  const [y,m,d] = ev.date.split('-').map(Number);
+  const today = todayStart();
+  let next;
+  if(isRecurring(ev.category)){
+    next = new Date(today.getFullYear(), m-1, d);
+    if(next < today){
+      next = new Date(today.getFullYear()+1, m-1, d);
+    }
+  } else {
+    next = new Date(y, m-1, d);
+  }
+  const diffDays = Math.round((next - today) / 86400000);
+  return { next, diffDays, birthYear: y, isPast: diffDays < 0 };
+}
+
+function formatDaysLabel(diffDays){
+  if(diffDays === 0) return 'Hari ini';
+  if(diffDays === 1) return 'Besok';
+  if(diffDays > 1) return diffDays + ' hari lagi';
+  if(diffDays === -1) return 'Kemarin';
+  return Math.abs(diffDays) + ' hari yang lalu';
+}
+
+function getInitials(name){
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if(words.length === 0) return '?';
+  if(words.length === 1) return words[0].slice(0,2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
+function enrich(ev){
+  const occ = occurrence(ev);
+  let ageLine = null;
+  if(ev.category === 'ulang_tahun'){
+    const age = occ.next.getFullYear() - occ.birthYear;
+    if(age > 0) ageLine = 'Genap ' + age + ' tahun';
+  }
+  return { ...ev, ...occ, ageLine };
+}
+
+function normalizeWaNumber(raw){
+  let digits = raw.replace(/[^\d]/g, '');
+  if(digits.startsWith('0')) digits = '62' + digits.slice(1);
+  return digits;
+}
+
+function buildWhatsAppMessage(e){
+  if(e.category === 'ulang_tahun'){
+    if(e.waMessage) return e.waMessage;
+    const age = e.next.getFullYear() - e.birthYear;
+    return age > 0
+      ? `Selamat ulang tahun yang ke-${age}, ${e.name}! Semoga sehat selalu dan segala yang baik menyertaimu. 🎉`
+      : `Selamat ulang tahun, ${e.name}! Semoga sehat selalu dan segala yang baik menyertaimu. 🎉`;
+  }
+  if(e.category === 'keagamaan'){
+    return `Selamat merayakan ${e.name}! Semoga membawa kebahagiaan dan kedamaian untukmu dan keluarga. 🙏`;
+  }
+  if(e.category === 'nasional'){
+    return `Selamat memperingati ${e.name}!`;
+  }
+  return `Mengingatkan tentang ${e.name} yang akan datang.`;
+}
+
+function shareWhatsApp(id){
+  const e = enrich(events.find(ev => ev.id === id));
+  const text = buildWhatsAppMessage(e);
+  const number = (e.category === 'ulang_tahun' && e.waNumber) ? normalizeWaNumber(e.waNumber) : '';
+  const url = number
+    ? `https://wa.me/${number}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(url, '_blank');
+}
+
+function changeMonth(delta){
+  calMonth += delta;
+  if(calMonth < 0){ calMonth = 11; calYear--; }
+  if(calMonth > 11){ calMonth = 0; calYear++; }
+  selectedCalDay = null;
+  render();
+}
+
+function goToCurrentMonth(){
+  const today = new Date();
+  calYear = today.getFullYear();
+  calMonth = today.getMonth();
+  selectedCalDay = null;
+  render();
+}
+
+function calendarHtml(){
+  const year = calYear, month = calMonth;
+  const startWeekday = new Date(year, month, 1).getDay();
+  const totalDays = new Date(year, month + 1, 0).getDate();
+  const today = todayStart();
+  const dayNames = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+
+  const visibleEvents = events.filter(e => {
+    const matchesCategory = activeFilter === 'semua' || e.category === activeFilter;
+    const matchesSearch = !searchQuery || e.name.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
+
+  const cells = [];
+  for(let i = 0; i < startWeekday; i++) cells.push(null);
+  for(let d = 1; d <= totalDays; d++) cells.push(d);
+
+  const cellsHtml = cells.map(d => {
+    if(d === null) return `<div class="cal-day empty"></div>`;
+    const dayEvents = visibleEvents.filter(e => {
+      const [ey, m, dd] = e.date.split('-').map(Number);
+      if(dd !== d || m !== month + 1) return false;
+      return isRecurring(e.category) ? true : ey === year;
+    });
+    const isToday = year === today.getFullYear() && month === today.getMonth() && d === today.getDate();
+    const isSelected = selectedCalDay === d;
+    const dots = dayEvents.slice(0,4).map(e =>
+      `<span class="cal-dot" style="background:${CATEGORIES[e.category].color}"></span>`
+    ).join('');
+    return `
+      <div class="cal-day ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" data-day="${d}">
+        <span>${d}</span>
+        ${dots ? `<div class="cal-dots">${dots}</div>` : ''}
+      </div>`;
+  }).join('');
+
+  const selectedEvents = selectedCalDay ? visibleEvents.filter(e => {
+    const [ey, m, dd] = e.date.split('-').map(Number);
+    if(dd !== selectedCalDay || m !== month + 1) return false;
+    return isRecurring(e.category) ? true : ey === year;
+  }) : [];
+
+  return `
+    <div class="cal-nav">
+      <button class="icon-btn" style="font-size:18px;" onclick="changeMonth(-1)">‹</button>
+      <span class="cal-title">${BULAN[month]} ${year}</span>
+      <button class="icon-btn" style="font-size:18px;" onclick="changeMonth(1)">›</button>
+    </div>
+    <div class="cal-grid">
+      ${dayNames.map(n => `<div class="cal-weekday">${n}</div>`).join('')}
+      ${cellsHtml}
+    </div>
+    ${selectedCalDay ? `
+      <div class="cal-detail">
+        <p class="month-label">${selectedCalDay} ${BULAN[month]}</p>
+        ${selectedEvents.length
+          ? selectedEvents.map(e => rowHtml(enrich(e))).join('')
+          : '<p style="color:var(--ink-soft); font-size:13px;">Tidak ada acara pada tanggal ini.</p>'}
+      </div>
+    ` : ''}
+  `;
+}
+
+function render(){
+  const content = document.getElementById('content');
+  if(events.length === 0){
+    content.innerHTML = `
+      <div class="empty">
+        <h2>Belum ada tanggal tersimpan</h2>
+        <p>Tambahkan ulang tahun, hari raya keagamaan, atau libur nasional yang ingin kamu ingat.</p>
+        <button class="btn btn-primary" onclick="openModal()">+ Tambah tanggal pertama</button>
+      </div>`;
+    return;
+  }
+
+  const enrichedAll = events.map(enrich);
+  const upcoming = enrichedAll.filter(e => !e.isPast).sort((a,b) => a.diffDays - b.diffDays);
+  const past = enrichedAll.filter(e => e.isPast).sort((a,b) => b.diffDays - a.diffDays);
+  const hero = upcoming[0] || null;
+  const heroCat = hero ? CATEGORIES[hero.category] : null;
+  const upcoming30 = upcoming.filter(e => e.diffDays <= 30).length;
+
+  const matchFilters = e => {
+    const matchesCategory = activeFilter === 'semua' || e.category === activeFilter;
+    const matchesSearch = !searchQuery || e.name.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  };
+  const filtered = upcoming.filter(matchFilters);
+  const filteredPast = past.filter(matchFilters);
+
+  // group by month/year of next occurrence
+  const groups = [];
+  let lastKey = null;
+  filtered.forEach(e => {
+    const key = BULAN[e.next.getMonth()] + ' ' + e.next.getFullYear();
+    if(key !== lastKey){
+      groups.push({ key, items: [] });
+      lastKey = key;
+    }
+    groups[groups.length-1].items.push(e);
+  });
+
+  const chipsHtml = ['semua', ...Object.keys(CATEGORIES)].map(key => {
+    const label = key === 'semua' ? 'Semua' : CATEGORIES[key].label;
+    return `<button class="chip ${activeFilter===key?'active':''}" data-filter="${key}">${label}</button>`;
+  }).join('');
+
+  const groupsHtml = groups.map(g => `
+    <div class="month-label">${g.key}</div>
+    ${g.items.map(rowHtml).join('')}
+  `).join('');
+
+  const pastHtml = filteredPast.length > 0 ? `
+    <button class="past-toggle" id="pastToggle">${showPast ? '▾' : '▸'} ${filteredPast.length} acara sudah lewat</button>
+    ${showPast ? filteredPast.map(rowHtml).join('') : ''}
+  ` : '';
+
+  const heroHtml = hero ? `
+    <div class="hero" style="--accent:${heroCat.color};">
+      <span class="hole l"></span><span class="hole r"></span>
+      <span class="washi l"></span><span class="washi r"></span>
+      <div class="hero-eyebrow">Berikutnya</div>
+      <div class="hero-body">
+        <div>
+          <div class="hero-daynum" style="color:${heroCat.color}">${String(hero.next.getDate()).padStart(2,'0')}</div>
+          <div class="hero-month">${BULAN[hero.next.getMonth()]} · ${HARI[hero.next.getDay()]}</div>
+        </div>
+        <div class="hero-info">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            ${hero.category === 'ulang_tahun' ? `<div class="avatar hero-avatar" style="background:color-mix(in srgb, ${heroCat.color} 20%, var(--paper)); color:${heroCat.color}">${getInitials(hero.name)}</div>` : ''}
+            <p class="hero-name" style="margin:0;">${escapeHtml(hero.name)}</p>
+          </div>
+          <div class="hero-meta">
+            <span class="countdown ${hero.diffDays===0?'today':''}">${formatDaysLabel(hero.diffDays)}</span>
+            <span class="tag" style="background:color-mix(in srgb, ${heroCat.color} 18%, var(--paper)); color:${heroCat.color}">${heroCat.label}</span>
+            ${hero.ageLine ? `<span class="tag" style="background:var(--paper-2); color:var(--ink-soft)">${hero.ageLine}</span>` : ''}
+            <button class="icon-btn wa" title="Bagikan ucapan lewat WhatsApp" onclick="shareWhatsApp('${hero.id}')">↗ WhatsApp</button>
+          </div>
+          ${hero.notes ? `<p class="hero-note">${escapeHtml(hero.notes)}</p>` : ''}
+        </div>
+      </div>
+    </div>
+  ` : `
+    <div class="empty" style="padding:36px 20px;">
+      <h2>Tidak ada acara mendatang</h2>
+      <p>Semua tanggal yang tersimpan sudah lewat. Tambahkan tanggal baru atau lihat riwayat di bawah.</p>
+    </div>
+  `;
+
+  content.innerHTML = `
+    <p class="summary-line">${upcoming30} acara dalam 30 hari ke depan</p>
+    ${heroHtml}
+
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Cari nama acara..." value="${escapeHtml(searchQuery)}">
+    </div>
+
+    <div class="view-toggle">
+      <button class="chip ${viewMode==='list'?'active':''}" data-view="list">Daftar</button>
+      <button class="chip ${viewMode==='calendar'?'active':''}" data-view="calendar">Kalender</button>
+    </div>
+
+    <div class="chips">${chipsHtml}</div>
+
+    ${viewMode === 'list'
+      ? (groupsHtml || '<p style="color:var(--ink-soft); font-size:14px;">Tidak ada tanggal yang cocok.</p>')
+      : calendarHtml()}
+
+    ${viewMode === 'list' ? pastHtml : ''}
+  `;
+
+  const searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    const cursorPos = searchInput.selectionStart;
+    render();
+    const newInput = document.getElementById('searchInput');
+    newInput.focus();
+    newInput.setSelectionRange(cursorPos, cursorPos);
+  });
+
+  document.querySelectorAll('.chip[data-filter]').forEach(el => {
+    el.addEventListener('click', () => {
+      activeFilter = el.dataset.filter;
+      render();
+    });
+  });
+
+  document.querySelectorAll('.chip[data-view]').forEach(el => {
+    el.addEventListener('click', () => {
+      viewMode = el.dataset.view;
+      selectedCalDay = null;
+      render();
+    });
+  });
+
+  document.querySelectorAll('.cal-day:not(.empty)').forEach(el => {
+    el.addEventListener('click', () => {
+      const d = parseInt(el.dataset.day, 10);
+      selectedCalDay = selectedCalDay === d ? null : d;
+      render();
+    });
+  });
+
+  const pastToggle = document.getElementById('pastToggle');
+  if(pastToggle){
+    pastToggle.addEventListener('click', () => {
+      showPast = !showPast;
+      render();
+    });
+  }
+}
+
+function rowHtml(e){
+  const cat = CATEGORIES[e.category];
+  const isConfirming = confirmingDeleteId === e.id;
+  return `
+    <div class="row ${e.isPast ? 'past' : ''}" style="border-left-color:${cat.color}">
+      ${e.category === 'ulang_tahun' ? `<div class="avatar" style="background:color-mix(in srgb, ${cat.color} 20%, var(--paper)); color:${cat.color}">${getInitials(e.name)}</div>` : ''}
+      <div class="row-day" style="color:${cat.color}">${String(e.next.getDate()).padStart(2,'0')}</div>
+      <div class="row-main">
+        <p class="row-name">${escapeHtml(e.name)}</p>
+        <p class="row-sub">${cat.label}${e.ageLine ? ' · ' + e.ageLine : ''}</p>
+        ${e.notes ? `<p class="row-note">${escapeHtml(e.notes)}</p>` : ''}
+      </div>
+      <div class="row-right">
+        <span class="row-days">${formatDaysLabel(e.diffDays)}</span>
+        ${isConfirming ? `
+          <span class="confirm-row">
+            Hapus?
+            <button onclick="confirmDelete('${e.id}')">Ya</button>
+            <button onclick="cancelDelete()">Batal</button>
+          </span>
+        ` : `
+          <span class="row-actions">
+            <button class="icon-btn wa" title="Bagikan ucapan lewat WhatsApp" onclick="shareWhatsApp('${e.id}')">↗</button>
+            <button class="icon-btn" title="Ubah" onclick="openModal('${e.id}')">✎</button>
+            <button class="icon-btn danger" title="Hapus" onclick="askDelete('${e.id}')">✕</button>
+          </span>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function askDelete(id){
+  confirmingDeleteId = id;
+  render();
+}
+function cancelDelete(){
+  confirmingDeleteId = null;
+  render();
+}
+async function confirmDelete(id){
+  events = events.filter(e => e.id !== id);
+  confirmingDeleteId = null;
+  await save();
+  render();
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function hintText(category){
+  return isRecurring(category)
+    ? 'Tanggal ini akan diingatkan setiap tahun secara otomatis.'
+    : 'Tanggal ini hanya berlaku untuk tahun yang dipilih dan tidak diulang otomatis ke tahun berikutnya. Tambahkan tanggalnya lagi tahun depan setelah ditetapkan resmi.';
+}
+
+function buildCatPicker(){
+  const el = document.getElementById('catPicker');
+  el.innerHTML = Object.entries(CATEGORIES).map(([key, c]) => `
+    <button type="button" class="cat-opt ${selectedCategory===key?'selected':''}"
+      style="color:${c.color}"
+      data-cat="${key}">${c.label}</button>
+  `).join('');
+  el.querySelectorAll('.cat-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedCategory = btn.dataset.cat;
+      buildCatPicker();
+    });
+  });
+  document.getElementById('formHint').textContent = hintText(selectedCategory);
+  const isBirthday = selectedCategory === 'ulang_tahun';
+  document.getElementById('waFields').style.display = isBirthday ? 'block' : 'none';
+  document.getElementById('waMessageField').style.display = isBirthday ? 'block' : 'none';
+  document.getElementById('fDateLabel').textContent = isBirthday ? 'Tanggal Lahir' : 'Tanggal';
+}
+
+function openModal(id){
+  editingId = id || null;
+  document.getElementById('formErr').style.display = 'none';
+  const title = document.getElementById('modalTitle');
+  if(editingId){
+    const ev = events.find(e => e.id === editingId);
+    title.textContent = 'Ubah tanggal';
+    document.getElementById('fName').value = ev.name;
+    document.getElementById('fDate').value = ev.date;
+    document.getElementById('fNote').value = ev.notes || '';
+    document.getElementById('fWaNumber').value = ev.waNumber || '';
+    document.getElementById('fWaMessage').value = ev.waMessage || '';
+    selectedCategory = ev.category;
+  } else {
+    title.textContent = 'Tambah tanggal penting';
+    document.getElementById('fName').value = '';
+    document.getElementById('fDate').value = '';
+    document.getElementById('fNote').value = '';
+    document.getElementById('fWaNumber').value = '';
+    document.getElementById('fWaMessage').value = '';
+    selectedCategory = 'ulang_tahun';
+  }
+  buildCatPicker();
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('fName').focus();
+}
+
+function closeModal(){
+  document.getElementById('overlay').classList.remove('open');
+  editingId = null;
+}
+
+function fillDefaultMessage(){
+  const name = document.getElementById('fName').value.trim() || 'kamu';
+  const date = document.getElementById('fDate').value;
+  let text;
+  if(date){
+    const occ = occurrence({ date, category: 'ulang_tahun' });
+    const age = occ.next.getFullYear() - occ.birthYear;
+    text = age > 0
+      ? `Selamat ulang tahun yang ke-${age}, ${name}! Semoga sehat selalu dan segala yang baik menyertaimu. 🎉`
+      : `Selamat ulang tahun, ${name}! Semoga sehat selalu dan segala yang baik menyertaimu. 🎉`;
+  } else {
+    text = `Selamat ulang tahun, ${name}! Semoga sehat selalu dan segala yang baik menyertaimu. 🎉`;
+  }
+  document.getElementById('fWaMessage').value = text;
+}
+
+async function saveForm(){
+  const name = document.getElementById('fName').value.trim();
+  const date = document.getElementById('fDate').value;
+  const notes = document.getElementById('fNote').value.trim();
+  const isBirthday = selectedCategory === 'ulang_tahun';
+  const waNumber = isBirthday ? document.getElementById('fWaNumber').value.trim() : '';
+  const waMessage = isBirthday ? document.getElementById('fWaMessage').value.trim() : '';
+  const errEl = document.getElementById('formErr');
+
+  if(!name || !date){
+    errEl.textContent = 'Nama acara dan tanggal wajib diisi.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  if(editingId){
+    const ev = events.find(e => e.id === editingId);
+    ev.name = name;
+    ev.date = date;
+    ev.category = selectedCategory;
+    ev.notes = notes;
+    ev.waNumber = waNumber;
+    ev.waMessage = waMessage;
+  } else {
+    events.push({
+      id: 'ev_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+      name, date, category: selectedCategory, notes, waNumber, waMessage
+    });
+  }
+  await save();
+  closeModal();
+  render();
+}
+
+const LOCAL_KEY = 'kalender-penting-events-v1';
+const hasClaudeStorage = typeof window.storage !== 'undefined' && window.storage !== null;
+
+async function save(){
+  try{
+    if(hasClaudeStorage){
+      await window.storage.set(STORAGE_KEY, JSON.stringify(events), false);
+    } else {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(events));
+    }
+  } catch(e){
+    console.error('Gagal menyimpan ke penyimpanan utama', e);
+    try{
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(events));
+    } catch(e2){
+      console.error('Gagal menyimpan ke penyimpanan cadangan', e2);
+    }
+  }
+}
+
+async function load(){
+  try{
+    if(hasClaudeStorage){
+      const result = await window.storage.get(STORAGE_KEY, false);
+      events = result ? JSON.parse(result.value) : [];
+    } else {
+      const raw = localStorage.getItem(LOCAL_KEY);
+      events = raw ? JSON.parse(raw) : [];
+    }
+  } catch(e){
+    events = [];
+  }
+  render();
+}
+
+document.getElementById('btnAdd').addEventListener('click', () => openModal());
+document.getElementById('btnSeed').addEventListener('click', seedHolidays);
+document.getElementById('btnAutoMsg').addEventListener('click', fillDefaultMessage);
+document.getElementById('btnCancel').addEventListener('click', closeModal);
+document.getElementById('btnSave').addEventListener('click', saveForm);
+document.getElementById('overlay').addEventListener('click', (e) => {
+  if(e.target.id === 'overlay') closeModal();
+});
+
+load();
+</script>
+</body>
+</html>
